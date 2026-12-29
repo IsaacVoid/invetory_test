@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Inventario de equipos</title>
+  <script>
+    // Runs before the page paints, so a saved theme does not flash. Without one, the system decides.
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  </script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <strong>Inventario de equipos</strong>
+    <nav>
+      <a href="{{ url_for('computer_list') }}" {% if request.endpoint and request.endpoint.startswith('computer') %}aria-current="page"{% endif %}>Equipos</a>
+      <a href="{{ url_for('maintenance_list') }}" {% if request.endpoint and request.endpoint.startswith('maintenance') %}aria-current="page"{% endif %}>Mantenimientos</a>
+    </nav>
+    <button type="button" class="theme-toggle" id="theme-toggle"></button>
+  </header>
+  <script>
+    // The button names the theme it switches to.
+    const themeToggle = document.getElementById("theme-toggle");
+    const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+    const currentTheme = () => document.documentElement.dataset.theme || (systemDark.matches ? "dark" : "light");
+    function updateThemeToggle() {
+      themeToggle.textContent = currentTheme() === "dark" ? "Modo claro" : "Modo oscuro";
+    }
+    themeToggle.addEventListener("click", () => {
+      const theme = currentTheme() === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = theme;
+      localStorage.setItem("theme", theme);
+      updateThemeToggle();
+    });
+    systemDark.addEventListener("change", updateThemeToggle);
+    updateThemeToggle();
+  </script>
+  <main>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="notice {{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

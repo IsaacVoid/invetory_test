@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "macros.html" import text_field, error_text, error_attrs with context %}
+{% set heading = "Editar mantenimiento" if record else "Registrar mantenimiento" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ heading }}</h1>
+  {% if record %}
+  <form class="head-actions" method="post" action="{{ url_for('maintenance_delete', maintenance_id=record.id) }}" onsubmit="return confirm('¿Eliminar este mantenimiento del historial?')">
+    <button class="button danger">Eliminar</button>
+  </form>
+  {% endif %}
+</div>
+<form class="panel form" method="post">
+  <div class="grid">
+    {{ text_field("hostname", "Hostname", values, errors, required=true, options=hostnames) }}
+    {{ text_field("date", "Fecha", values, errors, type="date", required=true, max=today) }}
+    {{ text_field("agent", "Agente", values, errors, required=true, options=agents) }}
+  </div>
+  <div class="field">
+    <label for="activity">Actividad</label>
+    <textarea id="activity" name="activity" rows="5" required {{ error_attrs("activity", errors) }}>{{ values.activity }}</textarea>
+    {{ error_text("activity", errors) }}
+  </div>
+  {{ text_field("tags", "Etiquetas, separadas por comas", values, errors) }}
+  {% if tags %}
+  <div class="tag-picker" aria-label="Etiquetas existentes">
+    {% for tag in tags %}<button type="button" class="tag" data-tag="{{ tag }}">{{ tag }}</button>{% endfor %}
+  </div>
+  {% endif %}
+  <div class="actions">
+    <button class="button primary">Guardar</button>
+    <a href="{{ url_for('computer_detail', computer_id=record.computer_id) if record else url_for('maintenance_list') }}">Cancelar</a>
+  </div>
+</form>
+<script>
+  // Clicking an existing tag adds it to the field, or removes it.
+  const tagsInput = document.getElementById("tags");
+  const tagButtons = document.querySelectorAll("[data-tag]");
+  const currentTags = () => tagsInput.value.split(",").map((tag) => tag.trim().toLowerCase()).filter(Boolean);
+  function updateTagButtons() {
+    const selected = currentTags();
+    tagButtons.forEach((button) => button.setAttribute("aria-pressed", selected.includes(button.dataset.tag)));
+  }
+  tagButtons.forEach((button) => button.addEventListener("click", () => {
+    const selected = currentTags();
+    const tag = button.dataset.tag;
+    tagsInput.value = (selected.includes(tag) ? selected.filter((item) => item !== tag) : [...selected, tag]).join(", ");
+    updateTagButtons();
+  }));
+  tagsInput.addEventListener("input", updateTagButtons);
+  updateTagButtons();
+</script>
+{% endblock %}

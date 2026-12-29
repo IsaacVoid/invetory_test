@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "macros.html" import status_badge, location_text, warranty, maintenance_table with context %}
+{% block title %}{{ computer.hostname }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="mono">{{ computer.hostname }}</h1>
+  {{ status_badge(computer.status) }}
+  <div class="head-actions">
+    {% if not records %}
+    <form method="post" action="{{ url_for('computer_delete', computer_id=computer.id) }}" onsubmit="return confirm('¿Eliminar este equipo?')">
+      <button class="button danger">Eliminar</button>
+    </form>
+    {% endif %}
+    <a class="button" href="{{ url_for('computer_edit', computer_id=computer.id) }}">Editar</a>
+  </div>
+</div>
+
+<dl class="panel details">
+  <div><dt>Service Tag</dt><dd class="mono">{{ computer.service_tag }}</dd></div>
+  <div><dt>Tipo de equipo</dt><dd>{{ DEVICE_TYPES[computer.device_type] }}</dd></div>
+  <div><dt>Modelo</dt><dd>{{ computer.model }}</dd></div>
+  <div><dt>Número de modelo</dt><dd>{{ computer.model_number }}</dd></div>
+  <div><dt>Sitio</dt><dd>{{ computer.site }}</dd></div>
+  <div><dt>Ubicación</dt><dd>{{ location_text(computer) }}</dd></div>
+  <div><dt>Fin de garantía</dt><dd>{{ warranty(computer.warranty_end) }}</dd></div>
+</dl>
+
+<div class="page-head">
+  <h2>Historial de mantenimiento <span class="muted">({{ records|length }})</span></h2>
+  <a class="button primary" href="{{ url_for('maintenance_new', hostname=computer.hostname) }}">Registrar mantenimiento</a>
+</div>
+{% if records %}
+{{ maintenance_table(records, show_hostname=false) }}
+{% else %}
+<p class="empty">Este equipo aún no tiene mantenimientos registrados.</p>
+{% endif %}
+{% endblock %}

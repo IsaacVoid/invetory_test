@@ -1,0 +1,70 @@
+{% macro error_text(name, errors) %}
+{% if errors[name] %}<small class="error" id="{{ name }}-error">{{ errors[name] }}</small>{% endif %}
+{% endmacro %}
+
+{% macro error_attrs(name, errors) %}{% if errors[name] %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}{% endmacro %}
+
+{% macro text_field(name, label, values, errors, type="text", required=false, options=none, max=none) %}
+<div class="field" data-field="{{ name }}">
+  <label for="{{ name }}">{{ label }}{% if not required %} <span class="muted">(opcional)</span>{% endif %}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ values[name] or '' }}" autocomplete="off"
+    {% if required %}required{% endif %} {% if options is not none %}list="{{ name }}-options"{% endif %}
+    {% if max %}max="{{ max }}"{% endif %} {{ error_attrs(name, errors) }}>
+  {% if options is not none %}
+  <datalist id="{{ name }}-options">{% for option in options %}<option value="{{ option }}">{% endfor %}</datalist>
+  {% endif %}
+  {{ error_text(name, errors) }}
+</div>
+{% endmacro %}
+
+{% macro select_field(name, label, choices, values, errors) %}
+<div class="field">
+  <label for="{{ name }}">{{ label }}</label>
+  <select id="{{ name }}" name="{{ name }}" required {{ error_attrs(name, errors) }}>
+    <option value="">Seleccionar…</option>
+    {% for key, text in choices.items() %}
+    <option value="{{ key }}" {% if values[name] == key %}selected{% endif %}>{{ text }}</option>
+    {% endfor %}
+  </select>
+  {{ error_text(name, errors) }}
+</div>
+{% endmacro %}
+
+{% macro filter_select(name, label, choices, filters) %}
+<label class="filter">{{ label }}
+  <select name="{{ name }}">
+    <option value="">Cualquiera</option>
+    {% for key in choices %}
+    <option value="{{ key }}" {% if filters[name] == key %}selected{% endif %}>{{ choices[key] if choices is mapping else key }}</option>
+    {% endfor %}
+  </select>
+</label>
+{% endmacro %}
+
+{% macro status_badge(status) %}<span class="status {{ status }}">{{ STATUSES[status] }}</span>{% endmacro %}
+
+{% macro location_text(computer) %}{{ LOCATIONS[computer.location] }}{% if computer.production_line or computer.assigned_user %} <span class="muted">· {{ computer.production_line or computer.assigned_user }}</span>{% endif %}{% endmacro %}
+
+{% macro warranty(value) %}<span class="warranty {{ value|warranty_state }}">{{ value|display_date }}</span>{% endmacro %}
+
+{% macro maintenance_table(records, show_hostname=true) %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Fecha</th>{% if show_hostname %}<th>Hostname</th>{% endif %}<th>Agente</th><th>Actividad</th><th>Etiquetas</th><th><span class="sr-only">Acciones</span></th></tr>
+    </thead>
+    <tbody>
+      {% for record in records %}
+      <tr>
+        <td class="nowrap">{{ record.date|display_date }}</td>
+        {% if show_hostname %}<td><a class="mono" href="{{ url_for('computer_detail', computer_id=record.computer_id) }}">{{ record.hostname }}</a></td>{% endif %}
+        <td>{{ record.agent }}</td>
+        <td class="activity">{{ record.activity }}</td>
+        <td>{% for tag in (record.tags or '').split(',')|select|sort %}<a class="tag" href="{{ url_for('maintenance_list', tag=tag) }}">{{ tag }}</a> {% endfor %}</td>
+        <td><a href="{{ url_for('maintenance_edit', maintenance_id=record.id) }}">Editar</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}

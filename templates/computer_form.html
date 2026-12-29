@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "macros.html" import text_field, select_field with context %}
+{% set heading = "Editar " ~ computer.hostname if computer else "Registrar equipo" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ heading }}</h1></div>
+<form class="panel form" method="post">
+  <div class="grid">
+    {{ text_field("hostname", "Hostname", values, errors, required=true) }}
+    {{ text_field("service_tag", "Service Tag", values, errors, required=true) }}
+    {{ select_field("device_type", "Tipo de equipo", DEVICE_TYPES, values, errors) }}
+    {{ text_field("model", "Modelo", values, errors, required=true) }}
+    {{ text_field("model_number", "Número de modelo", values, errors, required=true) }}
+    {{ text_field("warranty_end", "Fin de garantía", values, errors, type="date") }}
+    {{ text_field("site", "Sitio", values, errors, required=true, options=sites) }}
+    {{ select_field("status", "Estatus", STATUSES, values, errors) }}
+    {{ select_field("location", "Ubicación", LOCATIONS, values, errors) }}
+    {{ text_field("production_line", "Línea de producción", values, errors) }}
+    {{ text_field("assigned_user", "Nombre del usuario", values, errors, required=true) }}
+  </div>
+  <div class="actions">
+    <button class="button primary">Guardar</button>
+    <a href="{{ url_for('computer_detail', computer_id=computer.id) if computer else url_for('computer_list') }}">Cancelar</a>
+  </div>
+</form>
+<script>
+  // Each location shows only its own detail field. Disabled inputs are not validated or sent.
+  const locationSelect = document.getElementById("location");
+  const detailFields = { production: "production_line", user: "assigned_user" };
+  function updateDetailFields() {
+    for (const [location, name] of Object.entries(detailFields)) {
+      const visible = locationSelect.value === location;
+      document.querySelector(`[data-field="${name}"]`).hidden = !visible;
+      document.getElementById(name).disabled = !visible;
+    }
+  }
+  locationSelect.addEventListener("change", updateDetailFields);
+  window.addEventListener("pageshow", updateDetailFields);
+  updateDetailFields();
+</script>
+{% endblock %}

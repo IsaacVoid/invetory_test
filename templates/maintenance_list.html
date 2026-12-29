@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "macros.html" import filter_select, maintenance_table with context %}
+{% block title %}Mantenimientos{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Mantenimientos</h1>
+  <a class="button primary" href="{{ url_for('maintenance_new') }}">Registrar mantenimiento</a>
+</div>
+
+<form class="filters" method="get">
+  <label class="filter grow">Buscar
+    <input type="search" name="q" value="{{ filters.q }}" placeholder="Hostname o actividad">
+  </label>
+  {{ filter_select("agent", "Agente", agents, filters) }}
+  {{ filter_select("tag", "Etiqueta", tags, filters) }}
+  <label class="filter">Desde <input type="date" name="date_from" value="{{ filters.date_from }}"></label>
+  <label class="filter">Hasta <input type="date" name="date_to" value="{{ filters.date_to }}"></label>
+  <button class="button">Filtrar</button>
+  {% if filters.values()|select|list %}<a href="{{ url_for('maintenance_list') }}">Limpiar</a>{% endif %}
+</form>
+
+{% if records %}
+{{ maintenance_table(records) }}
+{% elif filters.values()|select|list %}
+<p class="empty">Ningún mantenimiento coincide con los filtros.</p>
+{% else %}
+<p class="empty">Aún no hay mantenimientos registrados.</p>
+{% endif %}
+{% endblock %}

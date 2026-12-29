@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "macros.html" import filter_select, status_badge, location_text, warranty with context %}
+{% block title %}Equipos{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Equipos</h1>
+  <a class="button primary" href="{{ url_for('computer_new') }}">Registrar equipo</a>
+</div>
+
+<ul class="summary">
+  <li><a href="{{ url_for('computer_list') }}"><b>{{ counts.values()|sum }}</b> Total</a></li>
+  {% for key, label in STATUSES.items() %}
+  <li><a href="{{ url_for('computer_list', status=key) }}" {% if filters.status == key %}aria-current="true"{% endif %}><b>{{ counts.get(key, 0) }}</b> {{ label }}</a></li>
+  {% endfor %}
+</ul>
+
+<form class="filters" method="get">
+  <label class="filter grow">Buscar
+    <input type="search" name="q" value="{{ filters.q }}" placeholder="Hostname, Service Tag, modelo, línea o usuario">
+  </label>
+  {{ filter_select("site", "Sitio", sites, filters) }}
+  {{ filter_select("device_type", "Tipo", DEVICE_TYPES, filters) }}
+  {{ filter_select("location", "Ubicación", LOCATIONS, filters) }}
+  {{ filter_select("status", "Estatus", STATUSES, filters) }}
+  <button class="button">Filtrar</button>
+  {% if filters.values()|select|list %}<a href="{{ url_for('computer_list') }}">Limpiar</a>{% endif %}
+</form>
+
+{% if computers %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Hostname</th><th>Service Tag</th><th>Tipo</th><th>Modelo y número</th><th>Sitio</th><th>Ubicación</th><th>Estatus</th><th>Fin de garantía</th><th>Último mantenimiento</th></tr>
+    </thead>
+    <tbody>
+      {% for computer in computers %}
+      <tr>
+        <td><a class="mono" href="{{ url_for('computer_detail', computer_id=computer.id) }}">{{ computer.hostname }}</a></td>
+        <td class="mono">{{ computer.service_tag }}</td>
+        <td>{{ computer.device_type }}</td>
+        <td>{{ computer.model }}<br><span class="muted">{{ computer.model_number }}</span></td>
+        <td>{{ computer.site }}</td>
+        <td>{{ location_text(computer) }}</td>
+        <td>{{ status_badge(computer.status) }}</td>
+        <td>{{ warranty(computer.warranty_end) }}</td>
+        <td class="nowrap">{{ computer.last_maintenance|display_date }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% elif counts %}
+<p class="empty">Ningún equipo coincide con los filtros.</p>
+{% else %}
+<p class="empty">Aún no hay equipos. <a href="{{ url_for('computer_new') }}">Registra el primero</a>.</p>
+{% endif %}
+{% endblock %}
