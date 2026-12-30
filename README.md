@@ -4,7 +4,7 @@ Aplicación web local para dar seguimiento a computadoras y a su historial de ma
 
 ## Instalar y ejecutar
 
-Requiere Python 3.11 o posterior.
+Requiere Python 3.11 o posterior. Para instalarlo en Windows paso a paso, sigue el [manual de instalación](docs/manual-de-instalacion.md).
 
 Windows (PowerShell):
 
